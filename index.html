@@ -7,12 +7,13 @@
   <title>4090</title>
   <link rel="preconnect" href="https://www.google.com" crossorigin>
   <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="preconnect" href="https://nominatim.openstreetmap.org">
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="dns-prefetch" href="https://www.google.com">
   <link rel="dns-prefetch" href="https://tile.openstreetmap.org">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <section class="start-screen" id="startScreen" aria-labelledby="startTitle">
@@ -83,7 +84,7 @@
             <span><i class="legend-dot guess-dot"></i> Tahminin</span>
             <span><i class="legend-dot answer-dot"></i> Gerçek konum</span>
           </div>
-          <p class="real-coordinates">Gerçek koordinat: <strong id="realCoords"></strong></p>
+          <p class="real-coordinates">Gerçek konum: <strong id="realCoords"></strong></p>
           <button class="next-button" id="nextButton" type="button">Yeni konum</button>
         </div>
       </section>
@@ -112,6 +113,6 @@
   </section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

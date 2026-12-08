@@ -31,6 +31,8 @@ Sonra tarayıcıdan `http://localhost:8080` adresini açın.
 - Enter ile tahmin gönderme ve N tuşu ile sonuç sonrası yeni konum başlatma
 - Galeri ve film şeritleri yalnızca açıldıklarında oluşturulur
 - Sekme gizliyken galeri videoları ve otomatik geçişler duraklatılır
+- Konum havuzu şehirlerle birlikte orman, tarla, kıyı, otoyol ve kır yolu noktalarını kapsar
+- Tahmin sonucunda gerçek konum koordinat yerine ters coğrafi kodlama ile şehir ve ülke olarak gösterilir
 
 Not: Harita döşemeleri ve sokak görüntüleri için internet erişimi gerekir. Uygulamayı kendiniz çalıştırmak için sunucu kiralamanız veya domain almanız gerekmez; `localhost` yeterlidir. Street View en yakın kullanılabilir Google görüntüsünü gösterir.
 

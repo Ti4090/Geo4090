@@ -1,6 +1,58 @@
 // Wide global pool of road-level locations. A shuffled deck prevents repeated
 // countries and nearby points from dominating consecutive rounds.
 const navigableStreetViewLocations = [
+  // Rural, highway and landscape points for more varied visual rounds.
+  { lat: 46.8182, lng: 8.2275, country: "CH", kind: "rural" },
+  { lat: 45.8901, lng: 6.3180, country: "FR", kind: "rural" },
+  { lat: 44.6970, lng: 6.0550, country: "FR", kind: "rural" },
+  { lat: 42.6042, lng: -1.9570, country: "ES", kind: "rural" },
+  { lat: 39.4800, lng: -3.2200, country: "ES", kind: "rural" },
+  { lat: 52.4860, lng: -1.8900, country: "GB", kind: "rural" },
+  { lat: 54.5970, lng: -5.9300, country: "GB", kind: "rural" },
+  { lat: 51.4400, lng: 7.0300, country: "DE", kind: "rural" },
+  { lat: 48.5400, lng: 11.6800, country: "DE", kind: "rural" },
+  { lat: 45.1900, lng: 11.3100, country: "IT", kind: "rural" },
+  { lat: 43.7700, lng: 11.2500, country: "IT", kind: "rural" },
+  { lat: 43.6090, lng: 1.3910, country: "FR", kind: "rural" },
+  { lat: 47.7000, lng: 13.3500, country: "AT", kind: "rural" },
+  { lat: 49.9000, lng: 15.4000, country: "CZ", kind: "rural" },
+  { lat: 52.1800, lng: 19.3200, country: "PL", kind: "rural" },
+  { lat: 46.6300, lng: 24.5700, country: "RO", kind: "rural" },
+  { lat: 42.6700, lng: 23.2900, country: "BG", kind: "rural" },
+  { lat: 39.9200, lng: 32.8500, country: "TR", kind: "rural" },
+  { lat: 40.7300, lng: -8.6600, country: "PT", kind: "rural" },
+  { lat: 37.3900, lng: -5.9900, country: "ES", kind: "rural" },
+  { lat: 36.1400, lng: -86.6800, country: "US", kind: "rural" },
+  { lat: 39.1000, lng: -94.5800, country: "US", kind: "rural" },
+  { lat: 40.7100, lng: -74.4000, country: "US", kind: "rural" },
+  { lat: 34.7300, lng: -92.3300, country: "US", kind: "rural" },
+  { lat: 45.4200, lng: -75.7000, country: "CA", kind: "rural" },
+  { lat: 53.9330, lng: -116.5800, country: "CA", kind: "rural" },
+  { lat: 20.6000, lng: -100.3900, country: "MX", kind: "rural" },
+  { lat: -25.4300, lng: -49.2700, country: "BR", kind: "rural" },
+  { lat: -34.9200, lng: -57.9500, country: "AR", kind: "rural" },
+  { lat: -33.5900, lng: -70.5800, country: "CL", kind: "rural" },
+  { lat: -31.4200, lng: -64.1900, country: "AR", kind: "rural" },
+  { lat: -1.8300, lng: -78.1800, country: "EC", kind: "rural" },
+  { lat: 5.0700, lng: -75.5200, country: "CO", kind: "rural" },
+  { lat: 10.4500, lng: -84.6500, country: "CR", kind: "rural" },
+  { lat: 36.2048, lng: 138.2529, country: "JP", kind: "rural" },
+  { lat: 35.8500, lng: 137.9500, country: "JP", kind: "rural" },
+  { lat: 36.6513, lng: 127.4890, country: "KR", kind: "rural" },
+  { lat: 24.1500, lng: 120.6700, country: "TW", kind: "rural" },
+  { lat: 14.5800, lng: 120.9800, country: "PH", kind: "rural" },
+  { lat: -7.7956, lng: 110.3695, country: "ID", kind: "rural" },
+  { lat: 15.8700, lng: 100.9925, country: "TH", kind: "rural" },
+  { lat: 21.2200, lng: 105.8000, country: "VN", kind: "rural" },
+  { lat: 22.7800, lng: 78.7100, country: "IN", kind: "rural" },
+  { lat: -33.8600, lng: 151.1000, country: "AU", kind: "rural" },
+  { lat: -37.8400, lng: 144.9400, country: "AU", kind: "rural" },
+  { lat: -36.8900, lng: 174.7100, country: "NZ", kind: "rural" },
+  { lat: -33.5500, lng: 18.4600, country: "ZA", kind: "rural" },
+  { lat: -1.9400, lng: 30.0600, country: "RW", kind: "rural" },
+  { lat: -29.6000, lng: 28.0000, country: "LS", kind: "rural" },
+  { lat: 31.2000, lng: 29.9200, country: "EG", kind: "rural" },
+  { lat: 31.0500, lng: -7.1300, country: "MA", kind: "rural" },
   { lat: 40.7550, lng: -73.9865, country: "US" },
   { lat: 34.0522, lng: -118.2437, country: "US" },
   { lat: 41.8781, lng: -87.6298, country: "US" },
@@ -312,12 +364,16 @@ tileLayer.on("tileerror", () => {
 function randomStreetViewLocation() {
   if (locationDeck.length === 0) shuffleLocationDeck();
 
+  const preferRural = Math.random() < 0.58;
   let area = null;
   let areaIndex = -1;
+  const preferredKind = preferRural ? "rural" : "city";
   for (let index = 0; index < locationDeck.length; index += 1) {
     const candidate = locationDeck[index];
     const key = `${candidate.lat.toFixed(3)},${candidate.lng.toFixed(3)}`;
-    if (!recentLocationKeys.includes(key)) {
+    if (!recentLocationKeys.includes(key) &&
+      ((preferredKind === "rural" && candidate.kind === "rural") ||
+       (preferredKind === "city" && candidate.kind !== "rural"))) {
       area = candidate;
       areaIndex = index;
       break;
@@ -378,6 +434,44 @@ function formatCoords(location) {
   const lat = `${Math.abs(location.lat).toFixed(4)}°${location.lat >= 0 ? "K" : "G"}`;
   const lng = `${Math.abs(location.lng).toFixed(4)}°${location.lng >= 0 ? "D" : "B"}`;
   return `${lat}, ${lng}`;
+}
+
+async function reverseGeocodeLocation(location) {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 5000);
+  try {
+    const params = new URLSearchParams({
+      lat: location.lat.toFixed(5),
+      lon: location.lng.toFixed(5),
+      format: "jsonv2",
+      zoom: "10",
+      addressdetails: "1",
+      "accept-language": "tr"
+    });
+    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`, {
+      signal: controller.signal,
+      headers: { "Accept-Language": "tr" }
+    });
+    if (!response.ok) throw new Error(`Reverse geocode failed: ${response.status}`);
+    const data = await response.json();
+    const address = data.address || {};
+    const city = address.city ||
+      address.town ||
+      address.village ||
+      address.municipality ||
+      address.county ||
+      address.state ||
+      "";
+    const country = address.country || "";
+    return [city, country].filter(Boolean).join(", ");
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.warn("Gerçek konum adı alınamadı:", error);
+    }
+    return "";
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 function setGuessPanelCollapsed(collapsed) {
@@ -548,9 +642,14 @@ elements.guessButton.addEventListener("click", () => {
   map.fitBounds(L.latLngBounds([selected, [real.lat, real.lng]]).pad(0.35), { maxZoom: 12 });
 
   elements.distanceText.textContent = formatDistance(distance);
-  elements.realCoords.textContent = formatCoords(real);
+  elements.realCoords.textContent = "Konum adı bulunuyor...";
   elements.resultPanel.hidden = false;
   setGuessPanelCollapsed(false);
+  reverseGeocodeLocation(real).then(label => {
+    if (currentLocation === real) {
+      elements.realCoords.textContent = label || "Ülke bilgisi alınamadı";
+    }
+  });
 });
 
 elements.nextButton.addEventListener("click", loadRound);
