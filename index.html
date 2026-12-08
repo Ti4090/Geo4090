@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#090d12">
+  <title>4090</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css?v=13">
+</head>
+<body>
+  <section class="start-screen" id="startScreen" aria-labelledby="startTitle">
+    <div class="start-card">
+      <p class="start-kicker">4090 • KEŞFET VE HATIRLA</p>
+      <h1 id="startTitle">Nereye gitmek istersin?</h1>
+      <p class="start-description">Oyuna başla ya da fotoğraf ve videolara göz at.</p>
+      <div class="mode-options">
+        <button class="mode-card game-mode" id="startGameButton" type="button">
+          <span class="mode-icon" aria-hidden="true">◎</span>
+          <span class="mode-title">Geo4090</span>
+          <span class="mode-description">Sokak görünümünü keşfet, konumu tahmin et.</span>
+          <span class="mode-action">Oyuna gir <span aria-hidden="true">→</span></span>
+        </button>
+        <button class="mode-card photos-mode" id="openGalleryButton" type="button">
+          <span class="mode-icon" aria-hidden="true">▧</span>
+          <span class="mode-title">Fotoğraflar</span>
+          <span class="mode-description">Albümü slayt gösterisiyle izle veya kendin gez.</span>
+          <span class="mode-action">Albümü aç <span aria-hidden="true">→</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="game-screen" id="gameScreen" hidden>
+    <header class="topbar">
+      <div class="identity">
+        <button class="menu-button" id="gameMenuButton" type="button" aria-label="Ana menüye dön">←</button>
+        <div class="brand">4090</div>
+      </div>
+      <div class="topbar-slideshow" id="topbarSlideshow" aria-label="Fotoğraf ve video şeridi"></div>
+    </header>
+
+    <div class="game-stage">
+      <section class="street-view-shell" aria-label="Sokak görünümü">
+        <iframe
+          id="streetView"
+          title="Tahmin edilecek sokak görünümü"
+          allow="fullscreen; accelerometer; gyroscope; magnetometer"
+          tabindex="0"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+        <div class="street-view-label-mask" aria-hidden="true">
+          <strong>4090</strong>
+          <span>KEŞİF NOKTASI</span>
+        </div>
+        <div class="view-loading" id="viewLoading">Konum yükleniyor...</div>
+      </section>
+
+      <aside class="guess-panel" id="guessPanel">
+        <div class="map-heading">
+          <button class="icon-button" id="collapseMap" type="button" aria-label="Haritayı küçült">−</button>
+        </div>
+        <div class="world-map" id="worldMap" role="application" aria-label="Tahmin haritası"></div>
+        <button class="guess-button" id="guessButton" type="button" disabled>Konumu tahmin et</button>
+      </aside>
+
+      <aside class="side-filmstrip" id="sideFilmstrip" aria-label="Fotoğraf ve video şeridi">
+        <button class="side-filmstrip-heading" id="sideGalleryButton" type="button">Albümü aç <span aria-hidden="true">↗</span></button>
+        <div class="side-filmstrip-window" id="sideFilmstripWindow"></div>
+      </aside>
+
+      <section class="result-panel" id="resultPanel" aria-live="polite" hidden>
+        <div class="result-card">
+          <p class="result-kicker">Konum bulundu</p>
+          <h2 id="distanceText"></h2>
+          <div class="map-legend">
+            <span><i class="legend-dot guess-dot"></i> Tahminin</span>
+            <span><i class="legend-dot answer-dot"></i> Gerçek konum</span>
+          </div>
+          <p class="real-coordinates">Gerçek koordinat: <strong id="realCoords"></strong></p>
+          <button class="next-button" id="nextButton" type="button">Yeni konum</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section class="gallery-screen" id="galleryScreen" aria-label="Fotoğraf ve video galerisi" hidden>
+    <header class="gallery-header">
+      <button class="gallery-back" id="galleryBackButton" type="button"><span aria-hidden="true">←</span> Menüye dön</button>
+      <div class="gallery-heading">
+        <strong>4090 Albüm</strong>
+        <span id="galleryCounter">1 / 111</span>
+      </div>
+      <button class="gallery-play-toggle" id="galleryPlayButton" type="button" aria-pressed="true">❚❚ Duraklat</button>
+    </header>
+    <div class="gallery-viewer">
+      <button class="gallery-arrow" id="galleryPreviousButton" type="button" aria-label="Önceki fotoğraf">‹</button>
+      <figure class="gallery-frame">
+        <img id="galleryImage" alt="">
+        <video id="galleryVideo" controls playsinline hidden></video>
+        <figcaption id="galleryCaption"></figcaption>
+      </figure>
+      <button class="gallery-arrow" id="galleryNextButton" type="button" aria-label="Sonraki fotoğraf">›</button>
+    </div>
+    <nav class="gallery-thumbnails" id="galleryThumbnails" aria-label="Albümdeki tüm fotoğraf ve videolar"></nav>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js?v=13"></script>
+</body>
+</html>

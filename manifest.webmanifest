@@ -1,0 +1,9 @@
+{
+  "name": "4090",
+  "short_name": "4090",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#dbe7eb",
+  "theme_color": "#111827",
+  "icons": []
+}
