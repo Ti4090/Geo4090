@@ -146,6 +146,8 @@ let galleryIndex = 0;
 let galleryPlaying = false;
 let galleryTimer = null;
 let galleryReturnScreen = "menu";
+let filmstripsInitialized = false;
+let galleryThumbnailsInitialized = false;
 
 const elements = {
   startScreen: document.querySelector("#startScreen"),
@@ -463,6 +465,10 @@ function showGalleryItem(index) {
 
 function openGallery(index = 0, returnScreen = "menu") {
   galleryReturnScreen = returnScreen;
+  if (!galleryThumbnailsInitialized) {
+    initializeGalleryThumbnails();
+    galleryThumbnailsInitialized = true;
+  }
   elements.startScreen.hidden = true;
   elements.gameScreen.hidden = true;
   elements.galleryScreen.hidden = false;
@@ -489,6 +495,22 @@ function enterGame() {
   elements.startScreen.hidden = true;
   elements.galleryScreen.hidden = true;
   elements.gameScreen.hidden = false;
+  if (!filmstripsInitialized) {
+    const filmstripRecords = galleryAssets.map((asset, recordIndex) => ({
+      asset,
+      index: recordIndex
+    }));
+    initializeFilmstrip(
+      elements.topbarSlideshow,
+      filmstripRecords.filter((_, recordIndex) => recordIndex % 2 === 0)
+    );
+    initializeFilmstrip(
+      elements.sideFilmstrip,
+      filmstripRecords.filter((_, recordIndex) => recordIndex % 2 === 1),
+      true
+    );
+    filmstripsInitialized = true;
+  }
   setGuessPanelCollapsed(true);
   window.requestAnimationFrame(() => {
     map.invalidateSize();
@@ -560,15 +582,32 @@ elements.galleryPlayButton.addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", event => {
-  if (elements.galleryScreen.hidden) return;
-  if (event.key === "ArrowLeft") {
+  if (!elements.galleryScreen.hidden && event.key === "ArrowLeft") {
     event.preventDefault();
     showGalleryItem(galleryIndex - 1);
-  } else if (event.key === "ArrowRight") {
+  } else if (!elements.galleryScreen.hidden && event.key === "ArrowRight") {
     event.preventDefault();
     showGalleryItem(galleryIndex + 1);
-  } else if (event.key === "Escape") {
+  } else if (!elements.galleryScreen.hidden && event.key === "Escape") {
     returnFromGallery();
+  } else if (!elements.gameScreen.hidden && elements.galleryScreen.hidden &&
+    event.key.toLowerCase() === "n" && !elements.resultPanel.hidden) {
+    loadRound();
+  } else if (!elements.gameScreen.hidden && elements.galleryScreen.hidden &&
+    event.key === "Enter" && selected && elements.resultPanel.hidden) {
+    elements.guessButton.click();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    window.clearTimeout(galleryTimer);
+    elements.galleryVideo.pause();
+  } else if (!elements.galleryScreen.hidden && galleryPlaying) {
+    if (galleryAssets[galleryIndex].type === "video") {
+      elements.galleryVideo.play().catch(() => {});
+    }
+    scheduleGalleryAdvance();
   }
 });
 
@@ -579,15 +618,3 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-
-const filmstripRecords = galleryAssets.map((asset, index) => ({ asset, index }));
-initializeFilmstrip(
-  elements.topbarSlideshow,
-  filmstripRecords.filter((_, index) => index % 2 === 0)
-);
-initializeFilmstrip(
-  elements.sideFilmstrip,
-  filmstripRecords.filter((_, index) => index % 2 === 1),
-  true
-);
-initializeGalleryThumbnails();

@@ -1,24 +1,10 @@
-const CACHE_NAME = "4090-v18";
+const CACHE_NAME = "4090-v19";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=14",
-  "./app.js?v=14",
-  "./manifest.webmanifest",
-  "./assets/4090-profile.jpeg",
-  "./assets/slideshow/slide-01.mp4",
-  ...Array.from({ length: 20 }, (_, index) =>
-    `./assets/slideshow/slide-${String(index + 2).padStart(2, "0")}.jpeg`
-  ),
-  ...Array.from({ length: 87 }, (_, index) =>
-    `./assets/gallery/photo-${String(index + 21).padStart(3, "0")}.jpeg`
-  ),
-  ...Array.from({ length: 107 }, (_, index) =>
-    `./assets/gallery/thumb-${String(index + 1).padStart(3, "0")}.jpeg`
-  ),
-  ...Array.from({ length: 3 }, (_, index) =>
-    `./assets/gallery/video-${String(index + 1).padStart(2, "0")}.mp4`
-  )
+  "./styles.css?v=15",
+  "./app.js?v=15",
+  "./manifest.webmanifest"
 ];
 
 self.addEventListener("install", event => {

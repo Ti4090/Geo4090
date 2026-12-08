@@ -28,6 +28,9 @@ Sonra tarayıcıdan `http://localhost:8080` adresini açın.
 - Ana ekran, oyun ve galeride koyu lüks renk teması
 - Görsel önizlemeleri, optimize edilmiş fotoğraflar ve çevrimdışı medya önbelleği
 - Dokunmatik harita yakınlaştırma ve mobil uyumlu arayüz
+- Enter ile tahmin gönderme ve N tuşu ile sonuç sonrası yeni konum başlatma
+- Galeri ve film şeritleri yalnızca açıldıklarında oluşturulur
+- Sekme gizliyken galeri videoları ve otomatik geçişler duraklatılır
 
 Not: Harita döşemeleri ve sokak görüntüleri için internet erişimi gerekir. Uygulamayı kendiniz çalıştırmak için sunucu kiralamanız veya domain almanız gerekmez; `localhost` yeterlidir. Street View en yakın kullanılabilir Google görüntüsünü gösterir.
 
