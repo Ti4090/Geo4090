@@ -1,22 +1,119 @@
-// Seed road panoramas with confirmed outgoing Street View navigation links.
+// Wide global pool of road-level locations. A shuffled deck prevents repeated
+// countries and nearby points from dominating consecutive rounds.
 const navigableStreetViewLocations = [
-  { lat: 40.7550, lng: -73.9865 },
-  { lat: 48.8698, lng: 2.3078 },
-  { lat: 43.6709, lng: -79.3860 },
-  { lat: -23.5631, lng: -46.6546 },
-  { lat: 35.6595, lng: 139.7005 },
-  { lat: -22.9711, lng: -43.1822 },
-  { lat: 25.7828, lng: -80.1301 },
-  { lat: 55.7601, lng: 37.6057 },
-  { lat: 50.0865, lng: 14.4114 },
-  { lat: 41.010052, lng: 28.969986 },
-  { lat: 40.420519, lng: -3.699690 },
-  { lat: -33.920027, lng: 18.420387 },
-  { lat: 22.3027, lng: 114.1772 },
-  { lat: 37.4981, lng: 127.0276 },
-  { lat: -33.8731, lng: 151.2062 },
-  { lat: 18.9440, lng: 72.8230 }
+  { lat: 40.7550, lng: -73.9865, country: "US" },
+  { lat: 34.0522, lng: -118.2437, country: "US" },
+  { lat: 41.8781, lng: -87.6298, country: "US" },
+  { lat: 29.7604, lng: -95.3698, country: "US" },
+  { lat: 47.6062, lng: -122.3321, country: "US" },
+  { lat: 39.7392, lng: -104.9903, country: "US" },
+  { lat: 37.7749, lng: -122.4194, country: "US" },
+  { lat: 33.7488, lng: -84.3880, country: "US" },
+  { lat: 43.6532, lng: -79.3832, country: "CA" },
+  { lat: 45.5017, lng: -73.5673, country: "CA" },
+  { lat: 49.2827, lng: -123.1207, country: "CA" },
+  { lat: 51.0447, lng: -114.0719, country: "CA" },
+  { lat: 19.4326, lng: -99.1332, country: "MX" },
+  { lat: 20.6760, lng: -103.3475, country: "MX" },
+  { lat: 21.1619, lng: -86.8515, country: "MX" },
+
+  { lat: 48.8566, lng: 2.3522, country: "FR" },
+  { lat: 45.7640, lng: 4.8357, country: "FR" },
+  { lat: 43.2965, lng: 5.3698, country: "FR" },
+  { lat: 44.8378, lng: -0.5792, country: "FR" },
+  { lat: 51.5074, lng: -0.1278, country: "GB" },
+  { lat: 53.4808, lng: -2.2426, country: "GB" },
+  { lat: 55.9533, lng: -3.1883, country: "GB" },
+  { lat: 52.5200, lng: 13.4050, country: "DE" },
+  { lat: 48.1351, lng: 11.5820, country: "DE" },
+  { lat: 50.1109, lng: 8.6821, country: "DE" },
+  { lat: 41.9028, lng: 12.4964, country: "IT" },
+  { lat: 45.4642, lng: 9.1900, country: "IT" },
+  { lat: 40.4168, lng: -3.7038, country: "ES" },
+  { lat: 41.3874, lng: 2.1686, country: "ES" },
+  { lat: 38.7223, lng: -9.1393, country: "PT" },
+  { lat: 52.3676, lng: 4.9041, country: "NL" },
+  { lat: 50.8503, lng: 4.3517, country: "BE" },
+  { lat: 47.3769, lng: 8.5417, country: "CH" },
+  { lat: 48.2082, lng: 16.3738, country: "AT" },
+  { lat: 50.0755, lng: 14.4378, country: "CZ" },
+  { lat: 52.2297, lng: 21.0122, country: "PL" },
+  { lat: 47.4979, lng: 19.0402, country: "HU" },
+  { lat: 59.3293, lng: 18.0686, country: "SE" },
+  { lat: 55.6761, lng: 12.5683, country: "DK" },
+  { lat: 60.1699, lng: 24.9384, country: "FI" },
+  { lat: 59.9139, lng: 10.7522, country: "NO" },
+  { lat: 41.0082, lng: 28.9784, country: "TR" },
+  { lat: 37.9838, lng: 23.7275, country: "GR" },
+
+  { lat: -23.5505, lng: -46.6333, country: "BR" },
+  { lat: -22.9068, lng: -43.1729, country: "BR" },
+  { lat: -15.7939, lng: -47.8828, country: "BR" },
+  { lat: -34.6037, lng: -58.3816, country: "AR" },
+  { lat: -33.4489, lng: -70.6693, country: "CL" },
+  { lat: -12.0464, lng: -77.0428, country: "PE" },
+  { lat: -0.1807, lng: -78.4678, country: "EC" },
+  { lat: 4.7110, lng: -74.0721, country: "CO" },
+  { lat: 9.9281, lng: -84.0907, country: "CR" },
+  { lat: 18.4861, lng: -69.9312, country: "DO" },
+
+  { lat: 35.6762, lng: 139.6503, country: "JP" },
+  { lat: 34.6937, lng: 135.5023, country: "JP" },
+  { lat: 43.0618, lng: 141.3545, country: "JP" },
+  { lat: 37.5665, lng: 126.9780, country: "KR" },
+  { lat: 35.1796, lng: 129.0756, country: "KR" },
+  { lat: 25.0330, lng: 121.5654, country: "TW" },
+  { lat: 22.3193, lng: 114.1694, country: "HK" },
+  { lat: 1.3521, lng: 103.8198, country: "SG" },
+  { lat: 3.1390, lng: 101.6869, country: "MY" },
+  { lat: 13.7563, lng: 100.5018, country: "TH" },
+  { lat: 21.0278, lng: 105.8342, country: "VN" },
+  { lat: 14.5995, lng: 120.9842, country: "PH" },
+  { lat: -6.2088, lng: 106.8456, country: "ID" },
+  { lat: 28.6139, lng: 77.2090, country: "IN" },
+  { lat: 19.0760, lng: 72.8777, country: "IN" },
+  { lat: 12.9716, lng: 77.5946, country: "IN" },
+  { lat: 13.0827, lng: 80.2707, country: "IN" },
+  { lat: 31.5204, lng: 74.3587, country: "PK" },
+  { lat: 23.8103, lng: 90.4125, country: "BD" },
+
+  { lat: 25.2048, lng: 55.2708, country: "AE" },
+  { lat: 24.7136, lng: 46.6753, country: "SA" },
+  { lat: 31.7683, lng: 35.2137, country: "IL" },
+  { lat: 31.9539, lng: 35.9106, country: "JO" },
+  { lat: 33.8938, lng: 35.5018, country: "LB" },
+  { lat: 33.3152, lng: 44.3661, country: "IQ" },
+  { lat: 35.6892, lng: 51.3890, country: "IR" },
+
+  { lat: -33.8688, lng: 151.2093, country: "AU" },
+  { lat: -37.8136, lng: 144.9631, country: "AU" },
+  { lat: -27.4698, lng: 153.0251, country: "AU" },
+  { lat: -31.9505, lng: 115.8605, country: "AU" },
+  { lat: -34.9285, lng: 138.6007, country: "AU" },
+  { lat: -36.8485, lng: 174.7633, country: "NZ" },
+  { lat: -41.2866, lng: 174.7756, country: "NZ" },
+
+  { lat: -33.9249, lng: 18.4241, country: "ZA" },
+  { lat: -26.2041, lng: 28.0473, country: "ZA" },
+  { lat: -29.8587, lng: 31.0218, country: "ZA" },
+  { lat: 30.0444, lng: 31.2357, country: "EG" },
+  { lat: 33.5731, lng: -7.5898, country: "MA" },
+  { lat: -1.2921, lng: 36.8219, country: "KE" },
+  { lat: 6.5244, lng: 3.3792, country: "NG" },
+  { lat: 5.6037, lng: -0.1870, country: "GH" }
 ];
+
+let locationDeck = [];
+const recentLocationKeys = [];
+
+function shuffleLocationDeck() {
+  locationDeck = [...navigableStreetViewLocations];
+  for (let index = locationDeck.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [locationDeck[index], locationDeck[swapIndex]] =
+      [locationDeck[swapIndex], locationDeck[index]];
+  }
+}
 
 const photoAssets = [
   ...Array.from({ length: 20 }, (_, index) => ({
@@ -211,11 +308,30 @@ tileLayer.on("tileerror", () => {
 });
 
 function randomStreetViewLocation() {
-  const area = navigableStreetViewLocations[
-    Math.floor(Math.random() * navigableStreetViewLocations.length)
-  ];
+  if (locationDeck.length === 0) shuffleLocationDeck();
+
+  let area = null;
+  let areaIndex = -1;
+  for (let index = 0; index < locationDeck.length; index += 1) {
+    const candidate = locationDeck[index];
+    const key = `${candidate.lat.toFixed(3)},${candidate.lng.toFixed(3)}`;
+    if (!recentLocationKeys.includes(key)) {
+      area = candidate;
+      areaIndex = index;
+      break;
+    }
+  }
+  if (!area) {
+    shuffleLocationDeck();
+    area = locationDeck[0];
+    areaIndex = 0;
+  }
+  locationDeck.splice(areaIndex, 1);
+  recentLocationKeys.push(`${area.lat.toFixed(3)},${area.lng.toFixed(3)}`);
+  if (recentLocationKeys.length > 12) recentLocationKeys.shift();
+
   const angle = Math.random() * Math.PI * 2;
-  const radius = Math.sqrt(Math.random()) * 0.00001;
+  const radius = Math.sqrt(Math.random()) * 0.0008;
   const lat = area.lat + Math.sin(angle) * radius;
   const lng = area.lng + Math.cos(angle) * radius / Math.cos(area.lat * Math.PI / 180);
   return { lat, lng };

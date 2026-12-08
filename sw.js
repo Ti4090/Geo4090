@@ -1,9 +1,9 @@
-const CACHE_NAME = "4090-v17";
+const CACHE_NAME = "4090-v18";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=13",
-  "./app.js?v=13",
+  "./styles.css?v=14",
+  "./app.js?v=14",
   "./manifest.webmanifest",
   "./assets/4090-profile.jpeg",
   "./assets/slideshow/slide-01.mp4",
