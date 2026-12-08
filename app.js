@@ -157,6 +157,7 @@ const navigableStreetViewLocations = [
 
 let locationDeck = [];
 const recentLocationKeys = [];
+let streetViewServicePromise = null;
 
 function shuffleLocationDeck() {
   locationDeck = [...navigableStreetViewLocations];
@@ -480,24 +481,90 @@ function setGuessPanelCollapsed(collapsed) {
   elements.collapseMap.setAttribute("aria-label", collapsed ? "Haritayı aç" : "Haritayı küçült");
 }
 
+function loadStreetViewService() {
+  if (window.google?.maps?.StreetViewService) {
+    return Promise.resolve(window.google.maps.StreetViewService);
+  }
+  if (streetViewServicePromise) return streetViewServicePromise;
+
+  streetViewServicePromise = new Promise((resolve, reject) => {
+    const callbackName = "__geo4090StreetViewReady";
+    window[callbackName] = async () => {
+      try {
+        await window.google.maps.importLibrary("streetView");
+        resolve(window.google.maps.StreetViewService);
+      } catch (error) {
+        reject(error);
+      }
+    };
+    const script = document.createElement("script");
+    script.src = `https://maps.googleapis.com/maps/api/js?loading=async&callback=${callbackName}`;
+    script.async = true;
+    script.addEventListener("error", () => reject(new Error("Google Maps JavaScript API yüklenemedi")), { once: true });
+    document.head.append(script);
+    window.setTimeout(() => reject(new Error("Google Maps API başlatma zaman aşımı")), 8000);
+  });
+  return streetViewServicePromise;
+}
+
+async function getValidatedStreetViewLocation(attemptLimit = 8) {
+  let service;
+  try {
+    const StreetViewService = await loadStreetViewService();
+    service = new StreetViewService();
+  } catch (error) {
+    return randomStreetViewLocation();
+  }
+
+  for (let attempt = 0; attempt < attemptLimit; attempt += 1) {
+    const candidate = randomStreetViewLocation();
+    try {
+      const responsePromise = service.getPanorama({
+        location: { lat: candidate.lat, lng: candidate.lng },
+        radius: 100,
+        preference: window.google.maps.StreetViewPreference.NEAREST,
+        sources: [window.google.maps.StreetViewSource.OUTDOOR]
+      });
+      const response = await Promise.race([
+        responsePromise,
+        new Promise((_, reject) => window.setTimeout(() => reject(new Error("Panorama kontrolü zaman aşımı")), 2500))
+      ]);
+      if (response?.data?.location?.latLng) {
+        const found = response.data.location.latLng;
+        return {
+          lat: found.lat(),
+          lng: found.lng(),
+          pano: response.data.location.pano
+        };
+      }
+    } catch (error) {
+      // The next shuffled, validated road seed is tried immediately.
+    }
+  }
+  return randomStreetViewLocation();
+}
+
 function loadRound() {
   selected = null;
-  currentLocation = randomStreetViewLocation();
   clearResultMarkers();
   setGuessPanelCollapsed(true);
   elements.guessButton.disabled = true;
   elements.resultPanel.hidden = true;
   map.setView([20, 0], 2);
-  elements.viewLoading.textContent = "Konum yükleniyor...";
+  elements.viewLoading.innerHTML =
+    '<div class="loading-mark" aria-hidden="true"><span></span><span></span><span></span></div>' +
+    '<strong>Yeni konum aranıyor</strong><small>Google Street View hazırlanıyor</small>';
   elements.viewLoading.classList.remove("hidden");
+  elements.streetView.removeAttribute("src");
 
-  const streetViewUrl =
-    `https://www.google.com/maps?q=&layer=c&cbll=${currentLocation.lat},${currentLocation.lng}` +
-    `&cbp=11,${Math.floor(Math.random() * 360)},0,0,0&output=svembed`;
-
-  elements.streetView.src = streetViewUrl;
-
-  window.setTimeout(() => elements.viewLoading.classList.add("hidden"), 900);
+  getValidatedStreetViewLocation().then(location => {
+    currentLocation = location;
+    const streetViewUrl =
+      `https://www.google.com/maps?q=&layer=c&cbll=${location.lat},${location.lng}` +
+      `&cbp=11,${Math.floor(Math.random() * 360)},0,0,0&output=svembed`;
+    elements.streetView.src = streetViewUrl;
+    window.setTimeout(() => elements.viewLoading.classList.add("hidden"), 650);
+  });
 }
 
 function updateGalleryPlayButton() {

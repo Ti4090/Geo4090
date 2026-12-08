@@ -13,7 +13,7 @@
   <link rel="dns-prefetch" href="https://tile.openstreetmap.org">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
   <section class="start-screen" id="startScreen" aria-labelledby="startTitle">
@@ -60,7 +60,11 @@
           <strong>4090</strong>
           <span>KEŞİF NOKTASI</span>
         </div>
-        <div class="view-loading" id="viewLoading">Konum yükleniyor...</div>
+        <div class="view-loading" id="viewLoading">
+          <div class="loading-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <strong>Yeni konum aranıyor</strong>
+          <small>Google Street View hazırlanıyor</small>
+        </div>
       </section>
 
       <aside class="guess-panel" id="guessPanel">
@@ -113,6 +117,6 @@
   </section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

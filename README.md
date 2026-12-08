@@ -34,6 +34,7 @@ Sonra tarayıcıdan `http://localhost:8080` adresini açın.
 - Konum havuzu şehirlerle birlikte orman, tarla, kıyı, otoyol ve kır yolu noktalarını kapsar
 - Tahmin sonucunda gerçek konum koordinat yerine ters coğrafi kodlama ile şehir ve ülke olarak gösterilir
 - Yeni tur koordinatı doğrulanmış yol noktaları havuzundan seçilir
+- Yeni tur yüklenmeden Google Street View pano servisiyle OUTDOOR pano kontrolü yapılır
 
 Not: Harita döşemeleri ve sokak görüntüleri için internet erişimi gerekir. Uygulamayı kendiniz çalıştırmak için sunucu kiralamanız veya domain almanız gerekmez; `localhost` yeterlidir. Street View en yakın kullanılabilir Google görüntüsünü gösterir.
 
