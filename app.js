@@ -158,6 +158,55 @@ const navigableStreetViewLocations = [
 let locationDeck = [];
 const recentLocationKeys = [];
 
+const globalStreetViewRegions = [
+  { name: "US West", lat: [32, 49], lng: [-124, -104], kind: "rural" },
+  { name: "US Central", lat: [31, 48], lng: [-104, -84], kind: "rural" },
+  { name: "US East", lat: [25, 47], lng: [-84, -70], kind: "city" },
+  { name: "Canada West", lat: [49, 58], lng: [-123, -114], kind: "rural" },
+  { name: "Canada East", lat: [43, 51], lng: [-79, -61], kind: "rural" },
+  { name: "Alaska", lat: [55, 70], lng: [-155, -130], kind: "rural" },
+  { name: "Mexico", lat: [16, 31], lng: [-115, -87], kind: "rural" },
+  { name: "Central America", lat: [7, 18], lng: [-92, -77], kind: "rural" },
+  { name: "Caribbean", lat: [18, 23], lng: [-82, -68], kind: "city" },
+  { name: "Brazil South", lat: [-34, -15], lng: [-58, -38], kind: "rural" },
+  { name: "Brazil North", lat: [-15, 5], lng: [-73, -34], kind: "rural" },
+  { name: "Argentina Chile", lat: [-54, -22], lng: [-73, -53], kind: "rural" },
+  { name: "Peru Ecuador", lat: [-18, 1], lng: [-81, -68], kind: "rural" },
+  { name: "Colombia Venezuela", lat: [0, 12], lng: [-75, -60], kind: "rural" },
+  { name: "UK Ireland", lat: [50, 58], lng: [-10, 2], kind: "rural" },
+  { name: "France", lat: [43, 51], lng: [-5, 8], kind: "rural" },
+  { name: "Iberia", lat: [36, 44], lng: [-9, 3], kind: "rural" },
+  { name: "Benelux Germany", lat: [47, 55], lng: [2, 15], kind: "rural" },
+  { name: "Alps", lat: [45, 48], lng: [5, 16], kind: "rural" },
+  { name: "Italy Balkans", lat: [36, 46], lng: [12, 29], kind: "rural" },
+  { name: "Central Europe", lat: [48, 55], lng: [12, 25], kind: "rural" },
+  { name: "Scandinavia", lat: [55, 71], lng: [4, 31], kind: "rural" },
+  { name: "Baltics", lat: [53, 59], lng: [20, 30], kind: "rural" },
+  { name: "Eastern Europe", lat: [44, 55], lng: [22, 40], kind: "rural" },
+  { name: "Greece Turkey", lat: [35, 43], lng: [19, 44], kind: "rural" },
+  { name: "North Africa", lat: [27, 37], lng: [-17, 32], kind: "rural" },
+  { name: "West Africa", lat: [4, 18], lng: [-16, 15], kind: "rural" },
+  { name: "East Africa", lat: [-12, 16], lng: [29, 51], kind: "rural" },
+  { name: "Southern Africa", lat: [-35, -17], lng: [10, 33], kind: "rural" },
+  { name: "Caucasus", lat: [39, 44], lng: [39, 51], kind: "rural" },
+  { name: "Middle East", lat: [12, 35], lng: [35, 60], kind: "rural" },
+  { name: "Central Asia", lat: [35, 54], lng: [60, 88], kind: "rural" },
+  { name: "India", lat: [8, 33], lng: [68, 89], kind: "rural" },
+  { name: "Sri Lanka Nepal", lat: [5, 30], lng: [77, 89], kind: "rural" },
+  { name: "Bangladesh Myanmar", lat: [10, 27], lng: [88, 101], kind: "rural" },
+  { name: "Thailand Indochina", lat: [8, 23], lng: [100, 109], kind: "rural" },
+  { name: "Malaysia Indonesia", lat: [-8, 8], lng: [95, 141], kind: "rural" },
+  { name: "Philippines", lat: [5, 20], lng: [120, 126], kind: "rural" },
+  { name: "China East", lat: [20, 45], lng: [104, 122], kind: "rural" },
+  { name: "China West", lat: [30, 50], lng: [75, 104], kind: "rural" },
+  { name: "Japan Korea", lat: [31, 43], lng: [127, 145], kind: "rural" },
+  { name: "Taiwan Hong Kong", lat: [21, 26], lng: [114, 122], kind: "city" },
+  { name: "Australia East", lat: [-38, -25], lng: [143, 154], kind: "rural" },
+  { name: "Australia West", lat: [-35, -20], lng: [114, 130], kind: "rural" },
+  { name: "Australia Central", lat: [-29, -20], lng: [130, 143], kind: "rural" },
+  { name: "New Zealand", lat: [-47, -34], lng: [166, 178], kind: "rural" }
+];
+
 function shuffleLocationDeck() {
   locationDeck = [...navigableStreetViewLocations];
   for (let index = locationDeck.length - 1; index > 0; index -= 1) {
@@ -362,6 +411,23 @@ tileLayer.on("tileerror", () => {
 });
 
 function randomStreetViewLocation() {
+  // Combine the verified seed deck with a much larger set of worldwide land
+  // regions. Seeds keep navigation reliable; regional sampling provides variety.
+  if (Math.random() < 0.72) {
+    const region = globalStreetViewRegions[
+      Math.floor(Math.random() * globalStreetViewRegions.length)
+    ];
+    const lat = region.lat[0] + Math.random() * (region.lat[1] - region.lat[0]);
+    const lng = region.lng[0] + Math.random() * (region.lng[1] - region.lng[0]);
+    const location = { lat, lng, kind: region.kind };
+    const key = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+    if (!recentLocationKeys.includes(key)) {
+      recentLocationKeys.push(key);
+      if (recentLocationKeys.length > 18) recentLocationKeys.shift();
+      return location;
+    }
+  }
+
   if (locationDeck.length === 0) shuffleLocationDeck();
 
   const preferRural = Math.random() < 0.58;
