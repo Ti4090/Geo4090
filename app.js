@@ -157,6 +157,27 @@ const navigableStreetViewLocations = [
 
 let locationDeck = [];
 const recentLocationKeys = [];
+const recentContinentKeys = [];
+const continentByCountryCode = {
+  US: "North America", CA: "North America", MX: "North America", CR: "North America",
+  DO: "North America",
+  BR: "South America", AR: "South America", CL: "South America", PE: "South America",
+  EC: "South America", CO: "South America",
+  FR: "Europe", GB: "Europe", DE: "Europe", IT: "Europe", ES: "Europe", PT: "Europe",
+  NL: "Europe", BE: "Europe", CH: "Europe", AT: "Europe", CZ: "Europe", PL: "Europe",
+  HU: "Europe", SE: "Europe", DK: "Europe", FI: "Europe", NO: "Europe", TR: "Asia",
+  GR: "Europe", RO: "Europe", BG: "Europe",
+  JP: "Asia", KR: "Asia", TW: "Asia", HK: "Asia", SG: "Asia", MY: "Asia",
+  TH: "Asia", VN: "Asia", PH: "Asia", ID: "Asia", IN: "Asia", PK: "Asia", BD: "Asia",
+  AE: "Asia", SA: "Asia", IL: "Asia", JO: "Asia", LB: "Asia", IQ: "Asia", IR: "Asia",
+  AU: "Oceania", NZ: "Oceania",
+  ZA: "Africa", EG: "Africa", MA: "Africa", KE: "Africa", NG: "Africa", GH: "Africa",
+  RW: "Africa", LS: "Africa"
+};
+
+function getLocationContinent(location) {
+  return continentByCountryCode[location.country] || "Other";
+}
 let streetViewServicePromise = null;
 
 function shuffleLocationDeck() {
@@ -369,10 +390,14 @@ function randomStreetViewLocation() {
   let area = null;
   let areaIndex = -1;
   const preferredKind = preferRural ? "rural" : "city";
+  const hasTwoRecentContinents = recentContinentKeys.length >= 2 &&
+    recentContinentKeys[recentContinentKeys.length - 1] === recentContinentKeys[recentContinentKeys.length - 2];
   for (let index = 0; index < locationDeck.length; index += 1) {
     const candidate = locationDeck[index];
     const key = `${candidate.lat.toFixed(3)},${candidate.lng.toFixed(3)}`;
+    const continent = getLocationContinent(candidate);
     if (!recentLocationKeys.includes(key) &&
+      (!hasTwoRecentContinents || continent !== recentContinentKeys[recentContinentKeys.length - 1]) &&
       ((preferredKind === "rural" && candidate.kind === "rural") ||
        (preferredKind === "city" && candidate.kind !== "rural"))) {
       area = candidate;
@@ -382,12 +407,21 @@ function randomStreetViewLocation() {
   }
   if (!area) {
     shuffleLocationDeck();
-    area = locationDeck[0];
-    areaIndex = 0;
+    areaIndex = locationDeck.findIndex(candidate => {
+      const key = `${candidate.lat.toFixed(3)},${candidate.lng.toFixed(3)}`;
+      const continent = getLocationContinent(candidate);
+      const avoidsThreeConsecutive = !hasTwoRecentContinents ||
+        continent !== recentContinentKeys[recentContinentKeys.length - 1];
+      return !recentLocationKeys.includes(key) && avoidsThreeConsecutive;
+    });
+    if (areaIndex < 0) areaIndex = 0;
+    area = locationDeck[areaIndex];
   }
   locationDeck.splice(areaIndex, 1);
   recentLocationKeys.push(`${area.lat.toFixed(3)},${area.lng.toFixed(3)}`);
   if (recentLocationKeys.length > 12) recentLocationKeys.shift();
+  recentContinentKeys.push(getLocationContinent(area));
+  if (recentContinentKeys.length > 6) recentContinentKeys.shift();
 
   const angle = Math.random() * Math.PI * 2;
   const radius = Math.sqrt(Math.random()) * 0.0008;

@@ -35,6 +35,7 @@ Sonra tarayıcıdan `http://localhost:8080` adresini açın.
 - Tahmin sonucunda gerçek konum koordinat yerine ters coğrafi kodlama ile şehir ve ülke olarak gösterilir
 - Yeni tur koordinatı doğrulanmış yol noktaları havuzundan seçilir
 - Yeni tur yüklenmeden Google Street View pano servisiyle OUTDOOR pano kontrolü yapılır
+- Ardışık üç turda aynı kıta gelmez; ülke koduna göre kıta dengesi uygulanır
 
 Not: Harita döşemeleri ve sokak görüntüleri için internet erişimi gerekir. Uygulamayı kendiniz çalıştırmak için sunucu kiralamanız veya domain almanız gerekmez; `localhost` yeterlidir. Street View en yakın kullanılabilir Google görüntüsünü gösterir.
 
