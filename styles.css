@@ -265,22 +265,6 @@ html, body {
 .street-view-label-mask strong { color: var(--gold); font-size: 17px; letter-spacing: .04em; }
 .street-view-label-mask span { color: #b7b6ad; font-size: 9px; font-weight: 800; letter-spacing: .18em; }
 
-.street-view-error-mask {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: #10171d;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .18s ease;
-}
-
-.street-view-error-mask.active {
-  opacity: 1;
-  background:
-    radial-gradient(circle at center, rgba(213,177,106,.08), transparent 38%),
-    #10171d;
-}
 
 .view-loading {
   position: absolute;

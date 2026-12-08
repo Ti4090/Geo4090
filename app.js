@@ -157,7 +157,6 @@ const navigableStreetViewLocations = [
 
 let locationDeck = [];
 const recentLocationKeys = [];
-let streetViewUnavailableRetries = 0;
 
 const globalStreetViewRegions = [
   { name: "US West", lat: [32, 49], lng: [-124, -104], kind: "rural" },
@@ -262,7 +261,6 @@ const elements = {
   topbarSlideshow: document.querySelector("#topbarSlideshow"),
   sideFilmstrip: document.querySelector("#sideFilmstripWindow"),
   streetView: document.querySelector("#streetView"),
-  streetViewErrorMask: document.querySelector("#streetViewErrorMask"),
   viewLoading: document.querySelector("#viewLoading"),
   worldMap: document.querySelector("#worldMap"),
   guessButton: document.querySelector("#guessButton"),
@@ -415,7 +413,7 @@ tileLayer.on("tileerror", () => {
 function randomStreetViewLocation() {
   // Combine the verified seed deck with a much larger set of worldwide land
   // regions. Seeds keep navigation reliable; regional sampling provides variety.
-  if (Math.random() < 0.88) {
+  if (Math.random() < 0.55) {
     const region = globalStreetViewRegions[
       Math.floor(Math.random() * globalStreetViewRegions.length)
     ];
@@ -548,36 +546,45 @@ function setGuessPanelCollapsed(collapsed) {
   elements.collapseMap.setAttribute("aria-label", collapsed ? "Haritayı aç" : "Haritayı küçült");
 }
 
-async function probeStreetViewAvailability(streetViewUrl) {
+async function hasNearbyRoad(location) {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 6500);
+  const timeout = window.setTimeout(() => controller.abort(), 1800);
   try {
-    const response = await fetch(streetViewUrl, {
-      signal: controller.signal,
-      credentials: "omit",
-      referrerPolicy: "no-referrer"
+    const params = new URLSearchParams({
+      lat: location.lat.toFixed(5),
+      lon: location.lng.toFixed(5),
+      format: "jsonv2",
+      zoom: "18",
+      addressdetails: "1",
+      "accept-language": "tr"
     });
-    if (!response.ok) return;
-    const html = await response.text();
-    const unavailable = /No Street View (available|imagery)|Street View could not be found|Sokak Görünümü bulunamadı/i.test(html);
-    if (unavailable && streetViewUnavailableRetries < 4) {
-      streetViewUnavailableRetries += 1;
-      elements.streetViewErrorMask.classList.add("active");
-      window.setTimeout(loadRound, 350);
-    } else if (!unavailable) {
-      streetViewUnavailableRetries = 0;
-    }
+    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`, {
+      signal: controller.signal,
+      headers: { "Accept-Language": "tr" }
+    });
+    if (!response.ok) return true;
+    const data = await response.json();
+    const address = data.address || {};
+    return Boolean(address.road || address.pedestrian || address.cycleway || address.path);
   } catch (error) {
-    // Cross-origin restrictions do not expose the embedded page. The mask
-    // and fallback locations still keep the on-screen error hidden.
+    return true;
   } finally {
     window.clearTimeout(timeout);
   }
 }
 
-function loadRound() {
+async function findOutdoorRoundLocation() {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const candidate = randomStreetViewLocation();
+    if (await hasNearbyRoad(candidate)) return candidate;
+  }
+  if (locationDeck.length === 0) shuffleLocationDeck();
+  return locationDeck.shift() || randomStreetViewLocation();
+}
+
+async function loadRound() {
   selected = null;
-  currentLocation = randomStreetViewLocation();
+  currentLocation = await findOutdoorRoundLocation();
   clearResultMarkers();
   setGuessPanelCollapsed(true);
   elements.guessButton.disabled = true;
@@ -590,12 +597,9 @@ function loadRound() {
     `https://www.google.com/maps?q=&layer=c&cbll=${currentLocation.lat},${currentLocation.lng}` +
     `&cbp=11,${Math.floor(Math.random() * 360)},0,0,0&output=svembed`;
 
-  elements.streetViewErrorMask.classList.add("active");
   elements.streetView.src = streetViewUrl;
-  probeStreetViewAvailability(streetViewUrl);
 
   window.setTimeout(() => elements.viewLoading.classList.add("hidden"), 900);
-  window.setTimeout(() => elements.streetViewErrorMask.classList.remove("active"), 5200);
 }
 
 function updateGalleryPlayButton() {
